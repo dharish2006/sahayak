@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahayak — teaching assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600;700&family=Karla:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFF1EC;
+    --card:#FBFCFA;
+    --ink:#131A26;
+    --navy:#1F3350;
+    --pen:#C8402F;
+    --rule:#C5D0DC;
+    --pencil:#6E7A88;
+    --good:#2F6B4F;
+    --warn:#B4791E;
+    --radius:3px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Karla',system-ui,sans-serif;
+    font-size:15px;line-height:1.55;
+    /* faint ruled-paper ground */
+    background-image:linear-gradient(to bottom,transparent 27px,rgba(31,51,80,.055) 28px);
+    background-size:100% 28px;
+  }
+  a{color:var(--navy)}
+
+  /* ---------- masthead ---------- */
+  header{
+    background:var(--navy);color:#F6F8F5;
+    padding:20px 28px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;
+    border-bottom:4px solid var(--pen);
+  }
+  .brand{font-family:'Zilla Slab',serif;font-weight:700;font-size:30px;letter-spacing:-.02em;line-height:1}
+  .brand span{color:var(--pen)}
+  .tagline{font-size:13px;color:#B9C6D6;max-width:44ch;margin-bottom:2px}
+  .keyfield{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .keyfield label{font-family:'Space Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#B9C6D6}
+  .keyfield input{
+    font-family:'Space Mono',monospace;font-size:12px;padding:6px 9px;width:180px;
+    border:1px solid #40567A;background:#16263D;color:#F6F8F5;border-radius:var(--radius);
+  }
+
+  /* ---------- layout ---------- */
+  .shell{display:grid;grid-template-columns:210px 1fr;gap:0;min-height:calc(100vh - 96px)}
+  nav{border-right:1px solid var(--rule);padding:22px 0}
+  nav button{
+    display:block;width:100%;text-align:left;background:none;border:0;cursor:pointer;
+    padding:10px 20px 10px 26px;font-family:'Karla',sans-serif;font-size:15px;color:var(--ink);
+    position:relative;
+  }
+  nav button .idx{font-family:'Space Mono',monospace;font-size:11px;color:var(--pencil);margin-right:9px}
+  nav button:hover{background:rgba(31,51,80,.05)}
+  nav button[aria-current="true"]{font-weight:600}
+  nav button[aria-current="true"]::before{
+    content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:var(--pen);
+  }
+  nav button:focus-visible{outline:2px solid var(--pen);outline-offset:-2px}
+  main{padding:26px 30px 60px;max-width:920px}
+
+  h2{font-family:'Zilla Slab',serif;font-size:25px;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+  .lede{color:var(--pencil);margin:0 0 20px;max-width:62ch}
+
+  /* ---------- forms ---------- */
+  .card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+  label.f{display:block;font-family:'Space Mono',monospace;font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.09em;color:var(--pencil);margin-bottom:5px}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;padding:8px 10px;border:1px solid var(--rule);border-radius:var(--radius);
+    font-family:'Karla',sans-serif;font-size:14px;background:#fff;color:var(--ink);
+  }
+  textarea{min-height:130px;resize:vertical;font-size:13.5px;line-height:1.5}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--pen);outline-offset:1px;border-color:var(--navy)}
+  .btn{
+    margin-top:16px;background:var(--navy);color:#fff;border:0;border-radius:var(--radius);
+    padding:10px 20px;font-family:'Karla',sans-serif;font-size:14.5px;font-weight:600;cursor:pointer;
+  }
+  .btn:hover{background:#16263D}
+  .btn:disabled{opacity:.5;cursor:progress}
+  .btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--navy)}
+  .btn:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+
+  /* ---------- output ---------- */
+  .note{font-size:13px;padding:10px 12px;border-left:3px solid var(--pen);background:#FBEEEC;margin-bottom:14px}
+  .note.ok{border-color:var(--good);background:#EBF3EE}
+  .empty{color:var(--pencil);font-style:italic;padding:18px 0}
+  .tag{
+    display:inline-block;font-family:'Space Mono',monospace;font-size:10.5px;padding:2px 7px;
+    border:1px solid var(--rule);border-radius:20px;margin-right:5px;color:var(--navy);background:#fff;
+  }
+  .tag.pen{border-color:var(--pen);color:var(--pen)}
+  .plan h3{font-family:'Zilla Slab',serif;font-size:19px;margin:22px 0 6px}
+  .plan ul{margin:6px 0 0;padding-left:20px}
+  .section-row{display:flex;gap:14px;border-top:1px solid var(--rule);padding:12px 0}
+  .section-row .mins{font-family:'Space Mono',monospace;font-size:12px;color:var(--pen);
+    min-width:56px;padding-top:2px}
+  .section-row b{font-family:'Zilla Slab',serif;font-weight:600}
+  .q{border-top:1px solid var(--rule);padding:14px 0}
+  .q .stem{font-weight:600;margin-bottom:8px}
+  .q ol{margin:0;padding-left:22px}
+  .q li{margin-bottom:3px}
+  .q li.correct{color:var(--good);font-weight:600}
+  .q .why{font-size:12.5px;color:var(--pencil);margin-top:7px}
+  .src{font-family:'Space Mono',monospace;font-size:11px;color:var(--pencil)}
+
+  /* ---------- signature: the mastery register ---------- */
+  .register{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden}
+  .register-head{display:flex;justify-content:space-between;align-items:baseline;
+    padding:12px 16px;background:var(--navy);color:#F6F8F5}
+  .register-head h3{font-family:'Zilla Slab',serif;margin:0;font-size:17px;font-weight:600}
+  .register-head span{font-family:'Space Mono',monospace;font-size:11px;color:#B9C6D6}
+  .row{display:grid;grid-template-columns:1fr 150px 66px;align-items:center;gap:12px;
+    padding:11px 16px;border-top:1px solid var(--rule);position:relative}
+  .row .concept{font-size:14px}
+  .row .meta{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--pencil);display:block}
+  .bar{height:9px;background:#E3E8EC;border-radius:0;position:relative;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--good)}
+  .row[data-sev="watch"] .bar i{background:var(--warn)}
+  .row[data-sev="critical"] .bar i{background:var(--pen)}
+  .pct{font-family:'Space Mono',monospace;font-size:14px;text-align:right}
+  .row[data-sev="critical"] .pct{color:var(--pen);font-weight:700}
+  /* red-pen circle drawn around anything the class failed */
+  .row[data-sev="critical"] .circle{
+    position:absolute;right:6px;top:2px;width:82px;height:38px;pointer-events:none;
+  }
+  .circle ellipse{fill:none;stroke:var(--pen);stroke-width:1.6;opacity:.85;
+    stroke-dasharray:230;stroke-dashoffset:230;animation:draw .7s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){.circle ellipse{animation:none;stroke-dashoffset:0}}
+
+  table.marks{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  table.marks th{font-family:'Space Mono',monospace;font-size:10px;text-transform:uppercase;
+    letter-spacing:.08em;color:var(--pencil);text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule)}
+  table.marks td{padding:5px 8px;border-bottom:1px solid #E6EAEE}
+  table.marks input[type=checkbox]{accent-color:var(--good)}
+  .roll{font-family:'Space Mono',monospace;font-size:12px}
+  @media (max-width:760px){
+    .shell{grid-template-columns:1fr}
+    nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule);padding:0}
+    nav button{white-space:nowrap;padding:12px 16px}
+    nav button[aria-current="true"]::before{top:auto;bottom:0;left:8px;right:8px;width:auto;height:3px}
+    main{padding:20px 16px 50px}
+    .keyfield{margin-left:0;width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand">Sahayak<span>.</span></div>
+    <p class="tagline">Prepares the lesson, writes the assessment, and tells you what the class actually missed.</p>
+  </div>
+  <div class="keyfield">
+    <label for="apikey">API key</label>
+    <input id="apikey" type="text" value="demo-teacher-key" spellcheck="false">
+  </div>
+</header>
+
+<div class="shell">
+  <nav id="nav" aria-label="Sections"></nav>
+  <main>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ */
+/* thin API client — one place that knows about headers and errors      */
+/* ------------------------------------------------------------------ */
+const api = {
+  key: () => document.getElementById('apikey').value.trim(),
+  async call(method, path, body) {
+    const res = await fetch(path, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': this.key() },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const text = await res.text();
+    let data; try { data = text ? JSON.parse(text) : null; } catch { data = { detail: text }; }
+    if (!res.ok) throw new Error(detailOf(data) || `Request failed (${res.status})`);
+    return data;
+  },
+  get(p) { return this.call('GET', p); },
+  post(p, b) { return this.call('POST', p, b); }
+};
+
+function detailOf(data) {
+  if (!data) return '';
+  if (typeof data.detail === 'string') return data.detail;
+  if (Array.isArray(data.detail)) return data.detail.map(d => `${d.loc?.slice(-1)}: ${d.msg}`).join('; ');
+  return '';
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const el = id => document.getElementById(id);
+const state = { classes: [], quiz: null, lesson: null, classId: null };
+
+/* ------------------------------------------------------------------ */
+/* sections                                                            */
+/* ------------------------------------------------------------------ */
+const SECTIONS = [
+  { id: 'curriculum', label: 'Curriculum', render: renderCurriculum },
+  { id: 'lesson',     label: 'Lesson plan', render: renderLesson },
+  { id: 'quiz',       label: 'Quiz',        render: renderQuiz },
+  { id: 'register',   label: 'Class register', render: renderRegister },
+];
+
+function buildNav(active) {
+  el('nav').innerHTML = SECTIONS.map((s, i) =>
+    `<button data-id="${s.id}" aria-current="${s.id === active}">
+       <span class="idx">${String(i + 1).padStart(2, '0')}</span>${s.label}</button>`).join('');
+  el('nav').querySelectorAll('button').forEach(b =>
+    b.onclick = () => show(b.dataset.id));
+}
+
+function show(id) {
+  buildNav(id);
+  SECTIONS.find(s => s.id === id).render();
+}
+
+function note(msg, ok) {
+  return `<div class="note ${ok ? 'ok' : ''}">${esc(msg)}</div>`;
+}
+
+async function busy(btn, fn) {
+  const original = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Working…';
+  try { await fn(); }
+  catch (e) { el('out').innerHTML = note(e.message); }
+  finally { btn.disabled = false; btn.textContent = original; }
+}
+
+function classOptions() {
+  return state.classes.map(c => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+}
+
+/* ------------------------------------------------------------------ */
+/* 01 curriculum                                                       */
+/* ------------------------------------------------------------------ */
+function renderCurriculum() {
+  el('view').innerHTML = `
+    <h2>Curriculum</h2>
+    <p class="lede">Paste the chapter you actually teach from. Everything Sahayak writes afterwards
+       is built from these passages and cites them, so nothing arrives from outside your syllabus.</p>
+    <div class="card">
+      <div class="grid">
+        <div><label class="f" for="d-title">Title</label><input id="d-title" type="text" value="NCERT Biology Ch. 7 — Respiration"></div>
+        <div><label class="f" for="d-subject">Subject</label><input id="d-subject" type="text" value="Biology"></div>
+        <div><label class="f" for="d-grade">Grade</label><input id="d-grade" type="number" value="9" min="1" max="12"></div>
+      </div>
+      <div style="margin-top:14px">
+        <label class="f" for="d-text">Chapter text</label>
+        <textarea id="d-text" placeholder="Paste at least a few paragraphs…"></textarea>
+      </div>
+      <button class="btn" id="d-go">Add to curriculum</button>
+    </div>
+    <div id="out"></div>
+    <div id="doclist"></div>`;
+
+  el('d-go').onclick = e => busy(e.target, async () => {
+    const doc = await api.post('/api/v1/documents', {
+      title: el('d-title').value, subject: el('d-subject').value,
+      grade: +el('d-grade').value, text: el('d-text').value
+    });
+    el('out').innerHTML = note(`Added. Split into ${doc.chunks} searchable passages.`, true)
+      + (doc.injection_flags.length
+        ? note(`Blocked ${doc.injection_flags.length} instruction-like phrase(s) hidden in that text.`)
+        : '');
+    loadDocs();
+  });
+
+  loadDocs();
+}
+
+async function loadDocs() {
+  try {
+    const docs = await api.get('/api/v1/documents');
+    el('doclist').innerHTML = docs.length
+      ? `<h3 style="font-family:'Zilla Slab',serif">In your library</h3>` + docs.map(d =>
+          `<div class="section-row"><span class="mins">G${d.grade}</span>
+           <div><b>${esc(d.title)}</b><br><span class="src">${esc(d.subject)} · ${d.chunks} passages</span></div></div>`).join('')
+      : `<p class="empty">Nothing uploaded yet.</p>`;
+  } catch (e) { el('doclist').innerHTML = note(e.message); }
+}
+
+/* ------------------------------------------------------------------ */
+/* 02 lesson plan                                                      */
+/* ------------------------------------------------------------------ */
+function renderLesson() {
+  el('view').innerHTML = `
+    <h2>Lesson plan</h2>
+    <p class="lede">A plan you can pick up five minutes before the bell. Timings are checked in code,
+       so the sections always add up to your actual period length.</p>
+    <div class="card">
+      <div class="grid">
+        <div><label class="f" for="l-topic">Topic</label><input id="l-topic" type="text" value="Photosynthesis"></div>
+        <div><label class="f" for="l-subject">Subject</label><input id="l-subject" type="text" value="Biology"></div>
+        <div><label class="f" for="l-grade">Grade</label><input id="l-grade" type="number" value="9" min="1" max="12"></div>
+        <div><label class="f" for="l-mins">Period length</label><input id="l-mins" type="number" value="45" min="10" max="180"></div>
+        <div><label class="f" for="l-level">Reading level</label>
+          <select id="l-level">
+            <option value="support">Support</option>
+            <option value="standard" selected>Standard</option>
+            <option value="stretch">Stretch</option>
+          </select></div>
+      </div>
+      <div style="margin-top:14px">
+        <label class="f" for="l-notes">Your own notes for this class</label>
+        <input id="l-notes" type="text" placeholder="e.g. they struggled with the two stages last year">
+      </div>
+      <button class="btn" id="l-go">Write the plan</button>
+    </div>
+    <div id="out"></div>`;
+
+  el('l-go').onclick = e => busy(e.target, async () => {
+    const plan = await api.post('/api/v1/lessons', {
+      topic: el('l-topic').value, subject: el('l-subject').value,
+      grade: +el('l-grade').value, duration_minutes: +el('l-mins').value,
+      reading_level: el('l-level').value, teacher_notes: el('l-notes').value
+    });
+    state.lesson = plan;
+    el('out').innerHTML = lessonHTML(plan);
+  });
+}
+
+function lessonHTML(plan) {
+  const b = plan.body;
+  const warn = (b._warnings || []).length ? note(b._warnings.join(' ')) : '';
+  const grounded = plan.grounding_sources.length
+    ? note(`Grounded in ${plan.grounding_sources.length} passage(s) from your curriculum.`, true)
+    : note('No matching curriculum found — written from general syllabus knowledge. Check it before using.');
+
+  return grounded + warn + `<div class="card plan">
+    <h3 style="margin-top:0">${esc(b.title)}</h3>
+    ${(b.concepts || []).map(c => `<span class="tag">${esc(c)}</span>`).join('')}
+    <h3>Objectives</h3><ul>${(b.learning_objectives || []).map(o => `<li>${esc(o)}</li>`).join('')}</ul>
+    <h3>Run sheet</h3>
+    ${(b.sections || []).map(s => `<div class="section-row">
+        <span class="mins">${s.minutes} min</span>
+        <div><b>${esc(s.name)}</b><br>${esc(s.teacher_does)}<br>
+        <span class="src">Students: ${esc(s.students_do)}</span></div></div>`).join('')}
+    <h3>Differentiation</h3>
+    <p><b>Support.</b> ${esc(b.differentiation?.support)}<br>
+       <b>Stretch.</b> ${esc(b.differentiation?.stretch)}</p>
+    <h3>Homework</h3><p>${esc(b.homework)}</p>
+    ${plan.grounding_sources.length ? `<h3>Sources</h3>` + plan.grounding_sources.map(s =>
+      `<div class="src">${esc(s.ref)} · similarity ${s.similarity}</div>`).join('') : ''}
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* 03 quiz                                                             */
+/* ------------------------------------------------------------------ */
+function renderQuiz() {
+  el('view').innerHTML = `
+    <h2>Quiz</h2>
+    <p class="lede">Every question carries a Bloom's level and a concept tag, and every wrong option
+       names the misconception it catches. A second model pass reviews the draft before you see it.</p>
+    <div class="card">
+      <div class="grid">
+        <div><label class="f" for="q-topic">Topic</label><input id="q-topic" type="text" value="Photosynthesis"></div>
+        <div><label class="f" for="q-subject">Subject</label><input id="q-subject" type="text" value="Biology"></div>
+        <div><label class="f" for="q-grade">Grade</label><input id="q-grade" type="number" value="9" min="1" max="12"></div>
+        <div><label class="f" for="q-count">Questions</label><input id="q-count" type="number" value="6" min="1" max="30"></div>
+        <div><label class="f" for="q-class">Class</label><select id="q-class">${classOptions()}</select></div>
+      </div>
+      <button class="btn" id="q-go">Write the quiz</button>
+    </div>
+    <div id="out"></div>`;
+
+  el('q-go').onclick = e => busy(e.target, async () => {
+    const quiz = await api.post('/api/v1/quizzes', {
+      topic: el('q-topic').value, subject: el('q-subject').value,
+      grade: +el('q-grade').value, count: +el('q-count').value,
+      class_section_id: el('q-class').value || null
+    });
+    state.quiz = quiz;
+    state.classId = el('q-class').value || null;
+    el('out').innerHTML = quizHTML(quiz);
+  });
+}
+
+function quizHTML(quiz) {
+  const r = quiz.critic_report || {};
+  const bloom = Object.entries(r.bloom_distribution || {})
+    .map(([k, v]) => `<span class="tag">${esc(k)} ${v}%</span>`).join('');
+  const dropped = (r.validation?.dropped || []).length;
+
+  return note(`Delivered ${r.delivered}/${r.requested}. Reviewer verdict: ${esc(r.verdict || 'n/a')}.`
+      + (dropped ? ` ${dropped} draft question(s) failed validation and were replaced.` : ''), true)
+    + `<div class="card">
+        <h3 style="font-family:'Zilla Slab',serif;margin:0 0 8px">${esc(quiz.title)}</h3>
+        <div style="margin-bottom:6px">${bloom}</div>
+        ${quiz.questions.map((q, i) => `<div class="q">
+          <div class="stem">${i + 1}. ${esc(q.stem)}</div>
+          <ol type="a">${q.options.map(o =>
+            `<li class="${o.is_correct ? 'correct' : ''}">${esc(o.text)}
+             ${o.distractor_rationale ? `<span class="why">— catches: ${esc(o.distractor_rationale)}</span>` : ''}</li>`).join('')}</ol>
+          <div class="why">${esc(q.explanation)}</div>
+          <div style="margin-top:7px">
+            <span class="tag">${esc(q.bloom_level)}</span>
+            <span class="tag">${esc(q.difficulty)}</span>
+            <span class="tag pen">${esc(q.concept)}</span></div>
+        </div>`).join('')}
+      </div>
+      <button class="btn ghost" id="to-register">Enter marks for this quiz →</button>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* 04 register — the signature view                                    */
+/* ------------------------------------------------------------------ */
+function renderRegister() {
+  if (!state.quiz) {
+    el('view').innerHTML = `<h2>Class register</h2>
+      <p class="lede">Mark a quiz here and Sahayak works out which concepts the class missed,
+         then writes a re-teaching plan for exactly those.</p>
+      <p class="empty">Generate a quiz first — the register is built from its questions.</p>`;
+    return;
+  }
+  const qs = state.quiz.questions;
+  const students = Array.from({ length: 8 }, (_, i) => `9B-${String(i + 1).padStart(2, '0')}`);
+
+  el('view').innerHTML = `
+    <h2>Class register</h2>
+    <p class="lede">Tick what each student got right. Roll numbers are hashed the moment they arrive —
+       the model that writes the re-teaching plan only ever sees concept names and percentages.</p>
+    <div class="card">
+      <label class="f" for="r-class">Class</label>
+      <select id="r-class" style="max-width:260px">${classOptions()}</select>
+      <table class="marks">
+        <thead><tr><th>Roll</th>${qs.map((q, i) =>
+          `<th title="${esc(q.concept)}">Q${i + 1}</th>`).join('')}</tr></thead>
+        <tbody>${students.map((s, si) => `<tr><td class="roll">${s}</td>${qs.map((q, qi) =>
+          `<td><input type="checkbox" data-s="${si}" data-q="${q.id}" ${qi === 0 && si < 6 ? '' : 'checked'}></td>`).join('')}</tr>`).join('')}
+        </tbody>
+      </table>
+      <button class="btn" id="r-go">Save marks</button>
+      <button class="btn ghost" id="r-remedy" style="margin-left:8px">Write a re-teaching plan</button>
+    </div>
+    <div id="out"></div>`;
+
+  el('r-class').value = state.classId || (state.classes[0] && state.classes[0].id) || '';
+
+  el('r-go').onclick = e => busy(e.target, async () => {
+    const rows = {};
+    el('view').querySelectorAll('input[type=checkbox]').forEach(cb => {
+      (rows[cb.dataset.s] ||= {})[cb.dataset.q] = cb.checked;
+    });
+    const results = Object.entries(rows).map(([i, answers]) =>
+      ({ roll_number: `9B-${String(+i + 1).padStart(2, '0')}`, answers }));
+    state.classId = el('r-class').value;
+
+    await api.post(`/api/v1/quizzes/${state.quiz.id}/results`,
+      { class_section_id: state.classId, results });
+    const gaps = await api.get(`/api/v1/analytics/gaps/${state.classId}`);
+    el('out').innerHTML = registerHTML(gaps);
+  });
+
+  el('r-remedy').onclick = e => busy(e.target, async () => {
+    state.classId = el('r-class').value;
+    const plan = await api.post(`/api/v1/analytics/remediation/${state.classId}?duration_minutes=20`);
+    el('out').innerHTML = note('Re-teaching plan built from the failed concepts only.', true)
+      + lessonHTML(plan);
+  });
+}
+
+function registerHTML(gaps) {
+  if (!gaps.length) return `<p class="empty">No marks recorded yet.</p>`;
+  const worst = gaps.filter(g => g.severity === 'critical').length;
+  return `<div class="register">
+    <div class="register-head">
+      <h3>What the class actually learned</h3>
+      <span>${worst} concept${worst === 1 ? '' : 's'} needs re-teaching</span>
+    </div>
+    ${gaps.map(g => `<div class="row" data-sev="${g.severity}">
+      <div><span class="concept">${esc(g.concept)}</span>
+        <span class="meta">${g.students_struggling} of ${g.students_assessed} students below half marks</span></div>
+      <div class="bar"><i style="width:${g.mastery_pct}%"></i></div>
+      <div class="pct">${g.mastery_pct}%</div>
+      ${g.severity === 'critical'
+        ? `<svg class="circle" viewBox="0 0 82 38"><ellipse cx="41" cy="19" rx="35" ry="14"/></svg>` : ''}
+    </div>`).join('')}
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* boot                                                                */
+/* ------------------------------------------------------------------ */
+document.addEventListener('click', e => {
+  if (e.target.id === 'to-register') show('register');
+});
+
+async function boot() {
+  try {
+    const me = await api.get('/api/v1/me');
+    state.classes = me.classes;
+  } catch { state.classes = []; }
+  show('curriculum');
+}
+el('apikey').addEventListener('change', boot);
+boot();
+</script>
+</body>
+</html>
